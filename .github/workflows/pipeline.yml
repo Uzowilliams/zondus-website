@@ -1,0 +1,30 @@
+name: Check and publish
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Page exists and is complete
+        run: |
+          test -f index.html
+          grep -q "<title>" index.html
+          grep -q "</html>" index.html
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: .
+  publish:
+    needs: check
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
